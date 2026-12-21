@@ -1,21 +1,43 @@
+
+import core.services.ImageDrawer
+import core.services.ImageLoader
 import javafx.application.Application
+import javafx.geometry.Insets
 import javafx.scene.Scene
-import javafx.scene.control.Alert
-import javafx.scene.control.Button
-import javafx.scene.layout.StackPane
+import javafx.scene.layout.*
+import javafx.scene.paint.Color
 import javafx.stage.Stage
+import modules.grayScale.views.GrayScaleView
+import modules.negativeConverter.views.NegativeConverterView
+import shared.ui.InformationPanel
+import shared.ui.Toolbar
 
 class Tarea1 : Application() {
-    override fun start(ventana: Stage) {
-        println("Hola desde Kotlin")
-        val boton = Button("Saludar")
-        boton.setOnAction {
-            Alert(Alert.AlertType.INFORMATION, "¡Hola!").showAndWait()
+    val borderpane = BorderPane()
+
+    override fun start(window: Stage) {
+        borderpane.background = Background(BackgroundFill(Color.web("#222121"), CornerRadii.EMPTY, Insets.EMPTY))
+
+        val centerPane =
+            StackPane(ImageDrawer.getCanvas()).apply {
+                style = "-fx-background-color: #222121;"
+            }
+
+        Toolbar.addOption("Cargar imagen") {
+            ImageLoader.loadImage(window)
         }
 
-        ventana.title = "Tarea1-30182893-JhonatanHomsany"
-        ventana.scene = Scene(StackPane(boton), 300.0, 150.0)
-        ventana.show()
+        GrayScaleView()
+        NegativeConverterView()
+
+        borderpane.left = Toolbar
+        borderpane.center = centerPane
+        borderpane.right = InformationPanel()
+
+        window.title = "Tarea1-30182893-JhonatanHomsany"
+        window.scene = Scene(StackPane(borderpane), 720.0, 480.0)
+        window.isMaximized = true
+        window.show()
     }
 }
 
