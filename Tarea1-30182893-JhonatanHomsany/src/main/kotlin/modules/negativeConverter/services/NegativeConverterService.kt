@@ -1,15 +1,19 @@
 package modules.negativeConverter.services
 
-import core.services.ImageDrawer
+import core.enums.OperationType
+import core.services.OperationsManager
 import java.awt.image.BufferedImage
 
 class NegativeConverterService {
     fun convertImageToNegative() {
-        val image = ImageDrawer.getWorkingImage() ?: return
+        OperationsManager.setOperation(OperationType.NEGATIVE) { image ->
+            applyNegativeConversion(image)
+        }
+    }
 
+    fun applyNegativeConversion(image: BufferedImage) {
         val width = image.width
         val height = image.height
-        val resultImage = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
 
         for (x in 0..<width) {
             for (y in 0..<height) {
@@ -24,10 +28,8 @@ class NegativeConverterService {
 
                 val rgb = (0xFF shl 24) or (newR shl 16) or (newG shl 8) or newB
 
-                resultImage.setRGB(x, y, rgb)
+                image.setRGB(x, y, rgb)
             }
         }
-
-        ImageDrawer.setWorkingImage(resultImage)
     }
 }

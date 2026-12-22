@@ -1,6 +1,7 @@
 package modules.grayScale.services
 
-import core.services.ImageDrawer
+import core.enums.OperationType
+import core.services.OperationsManager
 import modules.grayScale.enums.GrayScaleMode
 import shared.types.RGBA
 import java.awt.image.BufferedImage
@@ -10,15 +11,23 @@ class GrayScaleService {
         typeOfGrayScale: GrayScaleMode = GrayScaleMode.NORMAL,
         selectedColor: RGBA? = null,
     ) {
-        val image = ImageDrawer.getOriginalImage() ?: return
         if (typeOfGrayScale == GrayScaleMode.NORMAL) {
-            ImageDrawer.setWorkingImage(image)
+            OperationsManager.removeOperation(OperationType.GRAY_SCALE)
             return
         }
 
+        OperationsManager.setOperation(OperationType.GRAY_SCALE) { image ->
+            applyGrayScaleConversion(image, typeOfGrayScale, selectedColor)
+        }
+    }
+
+    fun applyGrayScaleConversion(
+        image: BufferedImage,
+        typeOfGrayScale: GrayScaleMode = GrayScaleMode.NORMAL,
+        selectedColor: RGBA? = null,
+    ) {
         val width = image.width
         val height = image.height
-        val resultImage = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
 
         for (x in 0..<width) {
             for (y in 0..<height) {
@@ -53,11 +62,9 @@ class GrayScaleService {
                         }
                     }
 
-                resultImage.setRGB(x, y, rgb)
+                image.setRGB(x, y, rgb)
             }
         }
-
-        ImageDrawer.setWorkingImage(resultImage)
     }
 
     private fun applyColorScale(
