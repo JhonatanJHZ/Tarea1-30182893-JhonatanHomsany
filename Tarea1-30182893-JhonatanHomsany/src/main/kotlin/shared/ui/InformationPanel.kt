@@ -8,6 +8,7 @@ import javafx.scene.layout.BackgroundFill
 import javafx.scene.layout.CornerRadii
 import javafx.scene.layout.VBox
 import javafx.scene.paint.Color
+import modules.histogram.views.HistogramView
 import modules.tonalCurve.views.TonalCurveView
 import shared.components.TypographyVariant
 import shared.components.UITypography
@@ -16,13 +17,14 @@ import java.awt.image.BufferedImage
 class InformationPanel : VBox(12.0) {
     private val statsBox = VBox(8.0)
     private val tonalCurveView = TonalCurveView()
+    private val histogramView = HistogramView()
 
     init {
         padding = Insets(8.0)
         background = Background(BackgroundFill(Color.web("#302f2f"), CornerRadii.EMPTY, Insets.EMPTY))
         prefWidth = 360.0
 
-        children.addAll(statsBox, tonalCurveView)
+        children.addAll(statsBox, tonalCurveView, histogramView)
 
         updateInformation(ImageDrawer.getWorkingImage())
         ImageDrawer.addOnImageChangedListener { image ->
