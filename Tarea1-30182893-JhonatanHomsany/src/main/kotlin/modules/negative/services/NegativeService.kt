@@ -1,10 +1,10 @@
-package modules.negativeConverter.services
+package modules.negative.services
 
 import core.enums.OperationType
 import core.services.OperationsManager
 import java.awt.image.BufferedImage
 
-class NegativeConverterService {
+class NegativeService {
     fun convertImageToNegative() {
         OperationsManager.setOperation(OperationType.NEGATIVE) { image ->
             applyNegativeConversion(image)

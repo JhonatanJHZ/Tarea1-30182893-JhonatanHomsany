@@ -5,4 +5,5 @@ enum class OperationType {
     NEGATIVE,
     TONAL_CURVE,
     BRIGHTNESS,
+    CONTRAST,
 }

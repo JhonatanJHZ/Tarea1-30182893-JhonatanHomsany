@@ -9,7 +9,10 @@ object ImageDrawer {
     private var originalImage: BufferedImage? = null
     private var workingImage: BufferedImage? = null
     private val canvas =
-        Canvas(700.0, 500.0).apply {
+        Canvas(
+            originalImage?.width?.toDouble() ?: 700.0,
+            originalImage?.height?.toDouble() ?: 500.0,
+        ).apply {
             graphicsContext2D.fill = Color.WHITE
             graphicsContext2D.fillRect(0.0, 0.0, width, height)
         }

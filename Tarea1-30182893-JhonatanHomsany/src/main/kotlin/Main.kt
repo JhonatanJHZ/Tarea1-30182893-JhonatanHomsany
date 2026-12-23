@@ -8,7 +8,7 @@ import javafx.scene.layout.*
 import javafx.scene.paint.Color
 import javafx.stage.Stage
 import modules.grayScale.views.GrayScaleView
-import modules.negativeConverter.views.NegativeConverterView
+import modules.negative.views.NegativeView
 import shared.ui.InformationPanel
 import shared.ui.Toolbar
 
@@ -28,7 +28,7 @@ class Tarea1 : Application() {
         }
 
         GrayScaleView()
-        NegativeConverterView()
+        NegativeView()
 
         borderpane.left = Toolbar
         borderpane.center = centerPane
