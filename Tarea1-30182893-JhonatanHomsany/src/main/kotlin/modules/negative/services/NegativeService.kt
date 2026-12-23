@@ -5,7 +5,12 @@ import core.services.OperationsManager
 import java.awt.image.BufferedImage
 
 class NegativeService {
-    fun convertImageToNegative() {
+    fun setNegativeEnabled(enabled: Boolean) {
+        if (!enabled) {
+            OperationsManager.removeOperation(OperationType.NEGATIVE)
+            return
+        }
+
         OperationsManager.setOperation(OperationType.NEGATIVE) { image ->
             applyNegativeConversion(image)
         }
@@ -18,16 +23,16 @@ class NegativeService {
         for (x in 0..<width) {
             for (y in 0..<height) {
                 val pixel = image.getRGB(x, y)
+                val a = (pixel shr 24) and 0xFF
                 val r = (pixel shr 16) and 0xFF
                 val g = (pixel shr 8) and 0xFF
                 val b = pixel and 0xFF
 
-                val newR = (255 - r).coerceIn(0, 255)
-                val newG = (255 - g).coerceIn(0, 255)
-                val newB = (255 - b).coerceIn(0, 255)
+                val newR = 255 - r
+                val newG = 255 - g
+                val newB = 255 - b
 
-                val rgb = (0xFF shl 24) or (newR shl 16) or (newG shl 8) or newB
-
+                val rgb = (a shl 24) or (newR shl 16) or (newG shl 8) or newB
                 image.setRGB(x, y, rgb)
             }
         }

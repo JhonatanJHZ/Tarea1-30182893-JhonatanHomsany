@@ -19,7 +19,7 @@ class NegativeView : VBox(8.0) {
             CheckBox("Convertir a negativo").apply {
                 textFill = Color.WHITE
                 setOnAction {
-                    negativeConverterService.convertImageToNegative()
+                    negativeConverterService.setNegativeEnabled(isSelected)
                 }
             }
 
