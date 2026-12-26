@@ -35,11 +35,18 @@ object ImageDrawer {
     }
 
     fun draw() {
-        if (originalImage == null || workingImage == null) return
+        val original = originalImage ?: return
+        val working = workingImage ?: return
+
+        val fitScale = minOf(1.0, 700.0 / original.width, 500.0 / original.height)
+        val scaleX = working.width.toDouble() / original.width
+        val scaleY = working.height.toDouble() / original.height
+        canvas.width = original.width * fitScale * scaleX
+        canvas.height = original.height * fitScale * scaleY
 
         val graphicsContext = canvas.graphicsContext2D
         graphicsContext.clearRect(0.0, 0.0, canvas.width, canvas.height)
-        val image = SwingFXUtils.toFXImage(workingImage, null)
+        val image = SwingFXUtils.toFXImage(working, null)
         graphicsContext.drawImage(image, 0.0, 0.0, canvas.width, canvas.height)
     }
 

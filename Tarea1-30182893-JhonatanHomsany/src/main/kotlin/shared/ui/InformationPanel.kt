@@ -20,6 +20,7 @@ import modules.histogram.views.HistogramView
 import modules.negative.services.NegativeService
 import modules.threshold.views.ThresholdView
 import modules.tonalCurve.views.TonalCurveView
+import modules.zoom.views.ZoomView
 import java.io.File
 
 object InformationPanel : VBox(12.0) {
@@ -36,6 +37,7 @@ object InformationPanel : VBox(12.0) {
     private val brightnessView = BrightnessView()
     private val contrastView = ContrastView()
     private val thresholdView = ThresholdView()
+    private val zoomView = ZoomView()
 
     private var isGrayScaleOpen = false
     private var isNegativeActive = false
@@ -89,7 +91,7 @@ object InformationPanel : VBox(12.0) {
             }
 
         val basicAdjustmentsSection =
-            VBox(10.0, basicAdjustmentsTitle, brightnessView, contrastView, thresholdView)
+            VBox(10.0, basicAdjustmentsTitle, brightnessView, contrastView, zoomView, thresholdView)
 
         children.addAll(
             header,

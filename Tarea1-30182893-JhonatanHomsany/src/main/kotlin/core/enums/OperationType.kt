@@ -6,4 +6,5 @@ enum class OperationType {
     BRIGHTNESS,
     CONTRAST,
     THRESHOLD,
+    ZOOM,
 }

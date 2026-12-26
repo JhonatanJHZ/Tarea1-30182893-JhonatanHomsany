@@ -28,7 +28,14 @@ class Tarea1 : Application() {
 
         val centerPane =
             StackPane(ImageDrawer.getCanvas()).apply {
+                minWidth = 0.0
+                minHeight = 0.0
                 style = "-fx-background-color: #222121;"
+
+                val clipRect = Rectangle()
+                clipRect.widthProperty().bind(widthProperty())
+                clipRect.heightProperty().bind(heightProperty())
+                clip = clipRect
             }
 
         val rightScrollPane =
@@ -118,6 +125,10 @@ class Tarea1 : Application() {
         borderpane.left = Menu
         borderpane.center = contentContainer
         borderpane.right = rightPanelContainer
+
+        InformationBar.viewOrder = -1.0
+        Menu.viewOrder = -1.0
+        rightPanelContainer.viewOrder = -1.0
 
         window.title = "Tarea1-30182893-JhonatanHomsany"
         window.scene = Scene(borderpane, 720.0, 480.0)
