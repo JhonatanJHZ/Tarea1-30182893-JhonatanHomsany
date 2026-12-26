@@ -11,7 +11,6 @@ import modules.grayScale.services.GrayScaleService
 import shared.components.UISelector
 import shared.components.UISlider
 import shared.types.RGBA
-import shared.ui.Toolbar
 
 class GrayScaleView : VBox(8.0) {
     val grayScaleService = GrayScaleService()
@@ -22,7 +21,7 @@ class GrayScaleView : VBox(8.0) {
         prefWidth = 180.0
 
         addGrayScaleOptions()
-        Toolbar.addModule(this)
+        // Menu.addModule(this)
     }
 
     private fun addGrayScaleOptions() {

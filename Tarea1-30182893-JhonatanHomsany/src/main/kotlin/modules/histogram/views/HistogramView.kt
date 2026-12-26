@@ -1,16 +1,23 @@
 package modules.histogram.views
 
 import core.services.ImageDrawer
+import javafx.geometry.Insets
+import javafx.geometry.Pos
+import javafx.scene.Cursor
 import javafx.scene.canvas.Canvas
-import javafx.scene.control.CheckBox
+import javafx.scene.control.Label
+import javafx.scene.control.ToggleButton
 import javafx.scene.control.Tooltip
 import javafx.scene.image.WritableImage
 import javafx.scene.layout.HBox
+import javafx.scene.layout.Priority
+import javafx.scene.layout.Region
 import javafx.scene.layout.VBox
 import javafx.scene.paint.Color
 import javafx.scene.paint.CycleMethod
 import javafx.scene.paint.LinearGradient
 import javafx.scene.paint.Stop
+import javafx.scene.shape.SVGPath
 import javafx.scene.text.Font
 import modules.histogram.services.HistogramService
 import shared.enums.ColorChannel
@@ -19,9 +26,9 @@ import kotlin.math.ln
 import kotlin.math.sin
 
 class HistogramView(
-    width: Double = 256.0,
-    height: Double = 256.0,
-) : VBox(6.0) {
+    width: Double = 302.0,
+    height: Double = 220.0,
+) : VBox(10.0) {
     private val histogramService = HistogramService()
     private val canvas = Canvas(width, height)
 
@@ -50,6 +57,7 @@ class HistogramView(
     private var lastProjected3D: List<ProjectedVoxel> = emptyList()
     private var maxVoxelCount = 0
     private var is3DMode = false
+    private var isCollapsed = false
     private var yaw = 0.65
     private var pitch = 0.45
     private var lastDragX = 0.0
@@ -70,34 +78,71 @@ class HistogramView(
             style = "-fx-font-size: 11px;"
         }
 
-    private val redCheck =
-        CheckBox("Rojo").apply {
-            isSelected = true
-            style = "-fx-text-fill: #EF5350;"
-        }
-    private val greenCheck =
-        CheckBox("Verde").apply {
-            style = "-fx-text-fill: #66BB6A;"
-        }
-    private val blueCheck =
-        CheckBox("Azul").apply {
-            style = "-fx-text-fill: #42A5F5;"
-        }
+    private val redToggle = createChannelToggle(ColorChannel.RED, initialSelected = true)
+    private val greenToggle = createChannelToggle(ColorChannel.GREEN, initialSelected = false)
+    private val blueToggle = createChannelToggle(ColorChannel.BLUE, initialSelected = false)
 
-    private val channelChecks =
+    private val channelToggles =
         linkedMapOf(
-            ColorChannel.RED to redCheck,
-            ColorChannel.GREEN to greenCheck,
-            ColorChannel.BLUE to blueCheck,
+            ColorChannel.RED to redToggle,
+            ColorChannel.GREEN to greenToggle,
+            ColorChannel.BLUE to blueToggle,
         )
 
     init {
-        val controls = HBox(10.0, redCheck, greenCheck, blueCheck)
-        children.addAll(controls, canvas)
+        maxWidth = Double.MAX_VALUE
+        minWidth = 0.0
+
+        val title =
+            Label("Histograma").apply {
+                style = "-fx-text-fill: #E0E0E0; -fx-font-size: 13px; -fx-font-weight: bold;"
+            }
+
+        val spacer = Region().apply { HBox.setHgrow(this, Priority.ALWAYS) }
+
+        val chevron =
+            SVGPath().apply {
+                content = "M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"
+                fill = Color.web("#CCCCCC")
+                scaleX = 0.75
+                scaleY = 0.75
+            }
+
+        val header =
+            HBox(8.0, title, spacer, chevron).apply {
+                alignment = Pos.CENTER_LEFT
+                cursor = Cursor.HAND
+            }
+
+        val controls =
+            HBox(2.0, redToggle, greenToggle, blueToggle).apply {
+                padding = Insets(2.0)
+                alignment = Pos.CENTER
+                style = "-fx-background-color: #252525; -fx-background-radius: 7;"
+            }
+
+        val canvasContainer =
+            HBox(canvas).apply {
+                alignment = Pos.CENTER
+            }
+
+        val contentBox = VBox(10.0, controls, canvasContainer)
+
+        header.setOnMouseClicked {
+            isCollapsed = !isCollapsed
+            contentBox.isVisible = !isCollapsed
+            contentBox.isManaged = !isCollapsed
+            chevron.rotate = if (isCollapsed) 180.0 else 0.0
+        }
+
+        children.addAll(header, contentBox)
         drawEmpty()
 
-        channelChecks.values.forEach { checkBox ->
-            checkBox.selectedProperty().addListener { _, _, _ -> update() }
+        channelToggles.forEach { (channel, toggle) ->
+            toggle.selectedProperty().addListener { _, _, isSelected ->
+                toggle.style = toggleStyle(channel, active = isSelected, hovered = false)
+                update()
+            }
         }
 
         ImageDrawer.addOnImageChangedListener {
@@ -131,9 +176,34 @@ class HistogramView(
         }
     }
 
+    private fun createChannelToggle(
+        channel: ColorChannel,
+        initialSelected: Boolean,
+    ): ToggleButton =
+        ToggleButton(channelLabel(channel)).apply {
+            isSelected = initialSelected
+            maxWidth = Double.MAX_VALUE
+            HBox.setHgrow(this, Priority.ALWAYS)
+            prefHeight = 28.0
+            cursor = Cursor.HAND
+            isFocusTraversable = false
+            style = toggleStyle(channel, active = initialSelected, hovered = false)
+
+            setOnMouseEntered {
+                if (!isSelected) {
+                    style = toggleStyle(channel, active = false, hovered = true)
+                }
+            }
+            setOnMouseExited {
+                if (!isSelected) {
+                    style = toggleStyle(channel, active = false, hovered = false)
+                }
+            }
+        }
+
     fun update() {
         val selectedChannels =
-            channelChecks
+            channelToggles
                 .filterValues { it.isSelected }
                 .keys
                 .toList()
@@ -166,7 +236,7 @@ class HistogramView(
         val w = canvas.width
         val h = canvas.height
 
-        g.fill = Color.web("#1E1E1E")
+        g.fill = Color.web("#1F1F1F")
         g.fillRect(0.0, 0.0, w, h)
 
         g.fill = channelColor(channel)
@@ -176,7 +246,7 @@ class HistogramView(
             g.fillRect(level * barWidth, plot1DH - barHeight, barWidth.coerceAtLeast(1.0), barHeight)
         }
 
-        g.stroke = Color.web("#444444")
+        g.stroke = Color.web("#555555")
         g.strokeRect(0.0, 0.0, w, plot1DH)
 
         drawToneBar(channelColor(channel))
@@ -208,8 +278,11 @@ class HistogramView(
         last2DChannels = channelX to channelY
 
         val g = canvas.graphicsContext2D
-        g.fill = Color.web("#1E1E1E")
+        g.fill = Color.web("#1F1F1F")
         g.fillRect(0.0, 0.0, canvas.width, canvas.height)
+
+        val xOffset = (canvas.width - (offset2D + plot2DSize)) / 2.0
+        val yOffset = (canvas.height - (offset2D + plot2DSize)) / 2.0
 
         g.fill =
             LinearGradient(
@@ -222,9 +295,9 @@ class HistogramView(
                 Stop(0.0, Color.BLACK),
                 Stop(1.0, channelColor(channelX)),
             )
-        g.fillRect(offset2D, 0.0, plot2DSize, bar2DSize)
-        g.stroke = Color.web("#444444")
-        g.strokeRect(offset2D, 0.0, plot2DSize, bar2DSize)
+        g.fillRect(xOffset + offset2D, yOffset, plot2DSize, bar2DSize)
+        g.stroke = Color.web("#555555")
+        g.strokeRect(xOffset + offset2D, yOffset, plot2DSize, bar2DSize)
 
         g.fill =
             LinearGradient(
@@ -237,13 +310,13 @@ class HistogramView(
                 Stop(0.0, Color.BLACK),
                 Stop(1.0, channelColor(channelY)),
             )
-        g.fillRect(0.0, offset2D, bar2DSize, plot2DSize)
-        g.strokeRect(0.0, offset2D, bar2DSize, plot2DSize)
+        g.fillRect(xOffset, yOffset + offset2D, bar2DSize, plot2DSize)
+        g.strokeRect(xOffset, yOffset + offset2D, bar2DSize, plot2DSize)
 
         val img = WritableImage(256, 256)
         val writer = img.pixelWriter
         val logMax = ln(1.0 + maxCount)
-        val bg = Color.web("#1E1E1E")
+        val bg = Color.web("#1F1F1F")
 
         for (x in 0..255) {
             for (y in 0..255) {
@@ -258,9 +331,9 @@ class HistogramView(
             }
         }
 
-        g.drawImage(img, offset2D, offset2D, plot2DSize, plot2DSize)
-        g.stroke = Color.web("#444444")
-        g.strokeRect(offset2D, offset2D, plot2DSize, plot2DSize)
+        g.drawImage(img, xOffset + offset2D, yOffset + offset2D, plot2DSize, plot2DSize)
+        g.stroke = Color.web("#555555")
+        g.strokeRect(xOffset + offset2D, yOffset + offset2D, plot2DSize, plot2DSize)
     }
 
     private fun load3DHistogram(
@@ -355,9 +428,9 @@ class HistogramView(
             return Triple(cx + rx * scale * persp, cy - ry * scale * persp, rz)
         }
 
-        g.fill = Color.web("#1E1E1E")
+        g.fill = Color.web("#1F1F1F")
         g.fillRect(0.0, 0.0, w, h)
-        g.stroke = Color.web("#444444")
+        g.stroke = Color.web("#555555")
         g.strokeRect(0.0, 0.0, w, h)
 
         val corners =
@@ -423,7 +496,6 @@ class HistogramView(
         }
         lastProjected3D = projectedList
 
-        // Ejes coloreados R, G, B desde el origen (-1, -1, -1)
         val origin = corners[0]
         g.font = Font.font(10.0)
         g.lineWidth = 1.5
@@ -480,15 +552,20 @@ class HistogramView(
         val pair = last2DChannels
 
         if (matrix != null && pair != null) {
-            val insideX = x in offset2D..(offset2D + plot2DSize)
-            val insideY = y in offset2D..(offset2D + plot2DSize)
+            val xOffset = (canvas.width - (offset2D + plot2DSize)) / 2.0
+            val yOffset = (canvas.height - (offset2D + plot2DSize)) / 2.0
+            val startX = xOffset + offset2D
+            val startY = yOffset + offset2D
+
+            val insideX = x in startX..(startX + plot2DSize)
+            val insideY = y in startY..(startY + plot2DSize)
             if (!insideX || !insideY) {
                 hoverTooltip.hide()
                 return
             }
 
-            val vx = (((x - offset2D) / plot2DSize) * 256).toInt().coerceIn(0, 255)
-            val vy = (((y - offset2D) / plot2DSize) * 256).toInt().coerceIn(0, 255)
+            val vx = (((x - startX) / plot2DSize) * 256).toInt().coerceIn(0, 255)
+            val vy = (((y - startY) / plot2DSize) * 256).toInt().coerceIn(0, 255)
 
             hoverTooltip.text =
                 "${channelLabel(pair.first)}: $vx\n" +
@@ -533,10 +610,10 @@ class HistogramView(
             )
         g.fill = gradient
         g.fillRect(0.0, gradY, w, gradH)
-        g.stroke = Color.web("#444444")
+        g.stroke = Color.web("#555555")
         g.strokeRect(0.0, gradY, w, gradH)
 
-        g.fill = Color.web("#AAAAAA")
+        g.fill = Color.web("#9E9E9E")
         g.font = Font.font(10.0)
         g.fillText("0", 2.0, h - 3.0)
         g.fillText("127", w / 2 - 10.0, h - 3.0)
@@ -553,11 +630,43 @@ class HistogramView(
         hoverTooltip.hide()
 
         val g = canvas.graphicsContext2D
-        g.fill = Color.web("#1E1E1E")
+        g.fill = Color.web("#1F1F1F")
         g.fillRect(0.0, 0.0, canvas.width, canvas.height)
-        g.stroke = Color.web("#444444")
+        g.stroke = Color.web("#555555")
         g.strokeRect(0.0, 0.0, canvas.width, plot1DH)
         drawToneBar(Color.WHITE)
+    }
+
+    private fun toggleStyle(
+        channel: ColorChannel,
+        active: Boolean,
+        hovered: Boolean,
+    ): String {
+        if (active) {
+            val (bg, border) =
+                when (channel) {
+                    ColorChannel.RED -> "#4D2C2B" to "#CC5C56"
+                    ColorChannel.GREEN -> "#28402E" to "#5BB86D"
+                    ColorChannel.BLUE -> "#25384C" to "#5599E6"
+                }
+            return "-fx-background-color: $bg; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: $border; " +
+                "-fx-border-width: 1px; " +
+                "-fx-border-radius: 6; " +
+                "-fx-background-radius: 6; " +
+                "-fx-font-size: 12px; " +
+                "-fx-padding: 3 8 3 8;"
+        }
+
+        val bg = if (hovered) "#333333" else "transparent"
+        return "-fx-background-color: $bg; " +
+            "-fx-text-fill: #CFCFCF; " +
+            "-fx-border-color: transparent; " +
+            "-fx-border-width: 1px; " +
+            "-fx-background-radius: 6; " +
+            "-fx-font-size: 12px; " +
+            "-fx-padding: 3 8 3 8;"
     }
 
     private fun channelColor(channel: ColorChannel): Color =
