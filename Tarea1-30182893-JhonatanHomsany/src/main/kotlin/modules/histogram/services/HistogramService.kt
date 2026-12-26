@@ -2,6 +2,7 @@ package modules.histogram.services
 
 import core.services.ImageDrawer
 import shared.enums.ColorChannel
+import shared.utils.ColorUtils
 
 class HistogramService {
     fun generate1DHistogram(selectedColor: ColorChannel): IntArray {
@@ -13,9 +14,9 @@ class HistogramService {
         for (y in 0 until height) {
             for (x in 0 until width) {
                 val pixel = image.getRGB(x, y)
-                val r = (pixel shr 16) and 0xFF
-                val g = (pixel shr 8) and 0xFF
-                val b = pixel and 0xFF
+                val r = ColorUtils.red(pixel)
+                val g = ColorUtils.green(pixel)
+                val b = ColorUtils.blue(pixel)
 
                 when (selectedColor) {
                     ColorChannel.RED -> histogramValues[r]++

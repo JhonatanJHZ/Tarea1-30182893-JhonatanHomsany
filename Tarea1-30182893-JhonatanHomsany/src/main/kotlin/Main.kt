@@ -10,7 +10,6 @@ import javafx.geometry.Insets
 import javafx.scene.Node
 import javafx.scene.Scene
 import javafx.scene.control.ScrollPane
-import javafx.scene.image.Image
 import javafx.scene.layout.*
 import javafx.scene.paint.Color
 import javafx.scene.shape.Rectangle
@@ -19,7 +18,7 @@ import javafx.util.Duration
 import shared.ui.InformationBar
 import shared.ui.InformationPanel
 import shared.ui.Menu
-import java.io.File
+import shared.utils.IconUtils
 
 class Tarea1 : Application() {
     val borderpane = BorderPane()
@@ -97,18 +96,15 @@ class Tarea1 : Application() {
             }
         }
 
-        val loadIcon = loadIcon("upload-image.png")
-        val adjustmentsIcon = loadIcon("equalizer.png")
-
         Menu.addAction(
-            image = loadIcon,
+            image = IconUtils.loadImage("upload-image.png"),
             tooltipText = "Cargar imagen",
         ) {
             ImageLoader.loadImage(window)
         }
 
         Menu.addPanelOption(
-            image = adjustmentsIcon,
+            image = IconUtils.loadImage("equalizer.png"),
             tooltipText = "Ajustes de imagen",
             panel = InformationPanel,
         )
@@ -127,11 +123,6 @@ class Tarea1 : Application() {
         window.scene = Scene(borderpane, 720.0, 480.0)
         window.isMaximized = true
         window.show()
-    }
-
-    private fun loadIcon(fileName: String): Image {
-        val file = File("assets/icons/$fileName")
-        return Image(file.toURI().toString())
     }
 }
 

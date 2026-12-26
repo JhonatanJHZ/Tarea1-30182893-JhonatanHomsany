@@ -21,7 +21,6 @@ class GrayScaleView : VBox(8.0) {
         prefWidth = 180.0
 
         addGrayScaleOptions()
-        // Menu.addModule(this)
     }
 
     private fun addGrayScaleOptions() {

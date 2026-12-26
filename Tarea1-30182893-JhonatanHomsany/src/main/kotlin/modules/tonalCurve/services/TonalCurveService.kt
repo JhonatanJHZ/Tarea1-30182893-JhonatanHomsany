@@ -2,6 +2,7 @@ package modules.tonalCurve.services
 
 import core.services.ImageDrawer
 import shared.enums.ColorChannel
+import shared.utils.ColorUtils
 
 class TonalCurveService {
     fun getTonalCurve(colorChannel: ColorChannel): List<Pair<Int, Int>> {
@@ -23,20 +24,20 @@ class TonalCurveService {
                 val (input, output) =
                     when (colorChannel) {
                         ColorChannel.RED -> {
-                            val originalImageRed = (originalImagePixel shr 16) and 0xFF
-                            val currentImageRed = (currentImagePixel shr 16) and 0xFF
+                            val originalImageRed = ColorUtils.red(originalImagePixel)
+                            val currentImageRed = ColorUtils.red(currentImagePixel)
                             Pair(originalImageRed, currentImageRed)
                         }
 
                         ColorChannel.GREEN -> {
-                            val originalImageGreen = (originalImagePixel shr 8) and 0xFF
-                            val currentImageGreen = (currentImagePixel shr 8) and 0xFF
+                            val originalImageGreen = ColorUtils.green(originalImagePixel)
+                            val currentImageGreen = ColorUtils.green(currentImagePixel)
                             Pair(originalImageGreen, currentImageGreen)
                         }
 
                         ColorChannel.BLUE -> {
-                            val originalImageBlue = originalImagePixel and 0xFF
-                            val currentImageBlue = currentImagePixel and 0xFF
+                            val originalImageBlue = ColorUtils.blue(originalImagePixel)
+                            val currentImageBlue = ColorUtils.blue(currentImagePixel)
                             Pair(originalImageBlue, currentImageBlue)
                         }
                     }

@@ -4,6 +4,7 @@ import core.enums.OperationType
 import core.services.OperationsManager
 import modules.grayScale.enums.GrayScaleMode
 import shared.types.RGBA
+import shared.utils.ColorUtils
 import java.awt.image.BufferedImage
 
 class GrayScaleService {
@@ -32,9 +33,9 @@ class GrayScaleService {
         for (x in 0..<width) {
             for (y in 0..<height) {
                 val pixel = image.getRGB(x, y)
-                val r = (pixel shr 16) and 0xFF
-                val g = (pixel shr 8) and 0xFF
-                val b = pixel and 0xFF
+                val r = ColorUtils.red(pixel)
+                val g = ColorUtils.green(pixel)
+                val b = ColorUtils.blue(pixel)
 
                 val gray =
                     when (typeOfGrayScale) {
@@ -46,7 +47,7 @@ class GrayScaleService {
                     when (typeOfGrayScale) {
                         GrayScaleMode.SIMPLE, GrayScaleMode.PRECISE -> {
                             val v = gray.toInt().coerceIn(0, 255)
-                            (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+                            ColorUtils.packGray(v)
                         }
 
                         GrayScaleMode.CUTTLEFISH -> {
@@ -91,6 +92,6 @@ class GrayScaleService {
         val r = newR.toInt().coerceIn(0, 255)
         val g = newG.toInt().coerceIn(0, 255)
         val b = newB.toInt().coerceIn(0, 255)
-        return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        return ColorUtils.packArgb(r, g, b)
     }
 }

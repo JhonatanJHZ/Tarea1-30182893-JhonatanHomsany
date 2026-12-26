@@ -2,6 +2,7 @@ package modules.negative.services
 
 import core.enums.OperationType
 import core.services.OperationsManager
+import shared.utils.ColorUtils
 import java.awt.image.BufferedImage
 
 class NegativeService {
@@ -23,16 +24,16 @@ class NegativeService {
         for (x in 0..<width) {
             for (y in 0..<height) {
                 val pixel = image.getRGB(x, y)
-                val a = (pixel shr 24) and 0xFF
-                val r = (pixel shr 16) and 0xFF
-                val g = (pixel shr 8) and 0xFF
-                val b = pixel and 0xFF
+                val a = ColorUtils.alpha(pixel)
+                val r = ColorUtils.red(pixel)
+                val g = ColorUtils.green(pixel)
+                val b = ColorUtils.blue(pixel)
 
                 val newR = 255 - r
                 val newG = 255 - g
                 val newB = 255 - b
 
-                val rgb = (a shl 24) or (newR shl 16) or (newG shl 8) or newB
+                val rgb = ColorUtils.packArgb(newR, newG, newB, a)
                 image.setRGB(x, y, rgb)
             }
         }

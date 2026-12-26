@@ -18,6 +18,7 @@ import modules.grayScale.enums.GrayScaleMode
 import modules.grayScale.views.GrayScaleView
 import modules.histogram.views.HistogramView
 import modules.negative.services.NegativeService
+import modules.threshold.views.ThresholdView
 import modules.tonalCurve.views.TonalCurveView
 import java.io.File
 
@@ -34,6 +35,7 @@ object InformationPanel : VBox(12.0) {
     private val histogramView = HistogramView()
     private val brightnessView = BrightnessView()
     private val contrastView = ContrastView()
+    private val thresholdView = ThresholdView()
 
     private var isGrayScaleOpen = false
     private var isNegativeActive = false
@@ -87,7 +89,7 @@ object InformationPanel : VBox(12.0) {
             }
 
         val basicAdjustmentsSection =
-            VBox(10.0, basicAdjustmentsTitle, brightnessView, contrastView)
+            VBox(10.0, basicAdjustmentsTitle, brightnessView, contrastView, thresholdView)
 
         children.addAll(
             header,
