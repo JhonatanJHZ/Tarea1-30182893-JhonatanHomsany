@@ -18,6 +18,7 @@ import modules.grayScale.enums.GrayScaleMode
 import modules.grayScale.views.GrayScaleView
 import modules.histogram.views.HistogramView
 import modules.negative.services.NegativeService
+import modules.rotation.views.RotationView
 import modules.threshold.views.ThresholdView
 import modules.tonalCurve.views.TonalCurveView
 import modules.zoom.views.ZoomView
@@ -38,6 +39,7 @@ object InformationPanel : VBox(12.0) {
     private val contrastView = ContrastView()
     private val thresholdView = ThresholdView()
     private val zoomView = ZoomView()
+    private val rotationView = RotationView()
 
     private var isGrayScaleOpen = false
     private var isNegativeActive = false
@@ -91,7 +93,7 @@ object InformationPanel : VBox(12.0) {
             }
 
         val basicAdjustmentsSection =
-            VBox(10.0, basicAdjustmentsTitle, brightnessView, contrastView, zoomView, thresholdView)
+            VBox(10.0, basicAdjustmentsTitle, brightnessView, contrastView, zoomView, thresholdView, rotationView)
 
         children.addAll(
             header,

@@ -1,10 +1,11 @@
 package core.enums
 
 enum class OperationType {
-    GRAY_SCALE,
-    NEGATIVE,
     BRIGHTNESS,
     CONTRAST,
+    GRAY_SCALE,
+    NEGATIVE,
+    ROTATION,
     THRESHOLD,
     ZOOM,
 }

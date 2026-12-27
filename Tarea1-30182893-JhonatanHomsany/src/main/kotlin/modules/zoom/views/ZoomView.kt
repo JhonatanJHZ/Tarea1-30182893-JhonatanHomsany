@@ -10,6 +10,7 @@ import modules.zoom.enums.ZoomMode
 import modules.zoom.services.ZoomService
 import shared.components.UISelector
 import shared.components.UISlider
+import shared.utils.IconUtils
 
 class ZoomView : VBox(8.0) {
     private val zoomService = ZoomService()
@@ -65,7 +66,7 @@ class ZoomView : VBox(8.0) {
         }
 
     private val toggleButton =
-        Button("Zoom").apply {
+        Button("Zoom", IconUtils.loadIcon("zoom.png", size = 18.0)).apply {
             maxWidth = Double.MAX_VALUE
             prefHeight = 36.0
             alignment = Pos.CENTER
