@@ -7,15 +7,15 @@ import javafx.scene.control.Label
 import javafx.scene.layout.*
 import modules.convolution.enums.KernelPreset
 import modules.convolution.services.ConvolutionService
+import modules.convolution.services.PresetKernelService
 import shared.components.UIInput
 import shared.components.UISelector
 import shared.utils.IconUtils
-import kotlin.math.abs
-import kotlin.math.pow
 import kotlin.math.round
 
 class UIKernel : VBox(12.0) {
     val convolutionService = ConvolutionService()
+    val presetKernelService = PresetKernelService()
     var rows = 3
     var columns = 3
     var gridpane = GridPane()
@@ -48,11 +48,8 @@ class UIKernel : VBox(12.0) {
                 },
                 onSelect = { preset ->
                     selectedPreset = preset
-                    if (preset == KernelPreset.AVERAGE) {
-                        applyAverageFilter()
-                    } else if (preset == KernelPreset.GAUSSIAN) {
-                        applyGaussianFilter()
-                    }
+                    kernelValues = presetKernelService.getKernel(preset, rows, columns)
+                    drawKernel()
                 },
             )
 
@@ -170,7 +167,7 @@ class UIKernel : VBox(12.0) {
         for (i in 0..<rows) {
             for (j in 0..<columns) {
                 val isPivot = i == pivotRow && j == pivotCol
-                val initial = kernelValues[i][j].toString().removeSuffix(".0")
+                val initial = (round(kernelValues[i][j] * 100.0) / 100.0).toString().removeSuffix(".0")
                 val cell =
                     UIInput(
                         initialValue = initial,
@@ -370,43 +367,9 @@ class UIKernel : VBox(12.0) {
     }
 
     private fun refreshKernel() {
-        when (selectedPreset) {
-            KernelPreset.AVERAGE -> applyAverageFilter()
-            KernelPreset.GAUSSIAN -> applyGaussianFilter()
-            KernelPreset.CUSTOM -> drawKernel()
+        if (selectedPreset != KernelPreset.CUSTOM) {
+            kernelValues = presetKernelService.getKernel(selectedPreset, rows, columns)
         }
-    }
-
-    private fun applyAverageFilter() {
-        val value = round((1.0 / (rows * columns)) * 100.0) / 100.0
-        kernelValues = MutableList(rows) { MutableList(columns) { value } }
-        drawKernel()
-    }
-
-    private fun applyGaussianFilter() {
-        val pivotRow = rows / 2
-        val pivotCol = columns / 2
-
-        val raw = MutableList(rows) { MutableList(columns) { 0.0 } }
-        var sum = 0.0
-
-        for (i in 0..<rows) {
-            for (j in 0..<columns) {
-                val dist = abs(i - pivotRow) + abs(j - pivotCol)
-                val exponent = (pivotRow + pivotCol - dist).coerceAtLeast(0)
-                val weight = 2.0.pow(exponent)
-                raw[i][j] = weight
-                sum += weight
-            }
-        }
-
-        kernelValues =
-            MutableList(rows) { i ->
-                MutableList(columns) { j ->
-                    raw[i][j] / sum
-                }
-            }
-
         drawKernel()
     }
 
