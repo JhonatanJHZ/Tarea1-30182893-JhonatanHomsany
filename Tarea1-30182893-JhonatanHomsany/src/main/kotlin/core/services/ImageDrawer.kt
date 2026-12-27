@@ -24,6 +24,7 @@ object ImageDrawer {
     fun setOriginalImage(image: BufferedImage?) {
         originalImage = image
         setWorkingImage(image)
+        OperationsManager.clear()
     }
 
     fun getWorkingImage(): BufferedImage? = workingImage

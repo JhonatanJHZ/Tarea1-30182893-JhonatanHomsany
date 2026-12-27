@@ -16,8 +16,8 @@ class TonalCurveService {
         val sum = LongArray(256)
         val count = IntArray(256)
 
-        for (x in 0..<width) {
-            for (y in 0..<height) {
+        for (y in 0..<height) {
+            for (x in 0..<width) {
                 val originalImagePixel = originalImage.getRGB(x, y)
                 val currentImagePixel = currentImage.getRGB(x, y)
 

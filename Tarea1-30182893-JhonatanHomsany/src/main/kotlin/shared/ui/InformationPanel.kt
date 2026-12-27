@@ -109,7 +109,7 @@ object InformationPanel : VBox(12.0) {
 
     private fun buildQuickFiltersSection(): VBox {
         val sectionTitle =
-            Label("Filtros Rápidos").apply {
+            Label("Ajustes Rápidos").apply {
                 style = "-fx-text-fill: #E0E0E0; -fx-font-size: 13px; -fx-font-weight: bold;"
             }
 

@@ -30,8 +30,8 @@ class GrayScaleService {
         val width = image.width
         val height = image.height
 
-        for (x in 0..<width) {
-            for (y in 0..<height) {
+        for (y in 0..<height) {
+            for (x in 0..<width) {
                 val pixel = image.getRGB(x, y)
                 val r = ColorUtils.red(pixel)
                 val g = ColorUtils.green(pixel)

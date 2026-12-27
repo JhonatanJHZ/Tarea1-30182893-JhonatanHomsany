@@ -15,6 +15,7 @@ import javafx.scene.paint.Color
 import javafx.scene.shape.Rectangle
 import javafx.stage.Stage
 import javafx.util.Duration
+import shared.ui.FiltersPannel
 import shared.ui.InformationBar
 import shared.ui.InformationPanel
 import shared.ui.Menu
@@ -114,6 +115,12 @@ class Tarea1 : Application() {
             image = IconUtils.loadImage("equalizer.png"),
             tooltipText = "Ajustes de imagen",
             panel = InformationPanel,
+        )
+
+        Menu.addPanelOption(
+            image = IconUtils.loadImage("filter.png"),
+            tooltipText = "Filtros y convoluciones",
+            panel = FiltersPannel,
         )
 
         val contentContainer =
