@@ -44,6 +44,12 @@ class UIKernel : VBox(12.0) {
                         KernelPreset.CUSTOM -> "Personalizado"
                         KernelPreset.AVERAGE -> "Promedio"
                         KernelPreset.GAUSSIAN -> "Gaussiano"
+                        KernelPreset.PREWITT_X -> "Prewitt en X"
+                        KernelPreset.PREWITT_Y -> "Prewitt en Y"
+                        KernelPreset.ROBERTS_MAIN -> "Roberts"
+                        KernelPreset.ROBERTS_INVERTED -> "Roberts invertido"
+                        KernelPreset.SOBEL_X -> "Sobel en X"
+                        KernelPreset.SOBEL_Y -> "Sobel en Y"
                     }
                 },
                 onSelect = { preset ->
