@@ -1,15 +1,15 @@
 package modules.convolution.enums
 
 enum class KernelPreset {
-    AVERAGE,
-    CUSTOM,
     GAUSSIAN,
     IDENTITY,
-    PREWITT_Y,
+    SHARPEN,
+    CUSTOM,
     PREWITT_X,
+    PREWITT_Y,
+    AVERAGE,
     ROBERTS_MAIN,
     ROBERTS_INVERTED,
-    SHARPEN,
-    SOBEL_Y,
     SOBEL_X,
+    SOBEL_Y,
 }
