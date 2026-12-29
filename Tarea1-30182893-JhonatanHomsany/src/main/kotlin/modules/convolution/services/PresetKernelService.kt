@@ -12,22 +12,14 @@ class PresetKernelService {
     ): MutableList<MutableList<Double>> =
         when (preset) {
             KernelPreset.AVERAGE -> averageKernel(rows, columns)
-
             KernelPreset.GAUSSIAN -> gaussianKernel(rows, columns)
-
+            KernelPreset.IDENTITY -> identityKernel(rows, columns)
             KernelPreset.SOBEL_X -> sobelXKernel(rows, columns)
-
             KernelPreset.SOBEL_Y -> sobelYKernel(rows, columns)
-
             KernelPreset.PREWITT_X -> prewittXKernel(rows, columns)
-
             KernelPreset.PREWITT_Y -> prewittYKernel(rows, columns)
-
             KernelPreset.ROBERTS_MAIN -> robertsMainKernel(rows, columns)
-
             KernelPreset.ROBERTS_INVERTED -> robertsInvertedKernel(rows, columns)
-
-            //            KernelPreset.SHARPEN -> sharpenKernel(rows, columns)
             KernelPreset.CUSTOM -> MutableList(rows) { MutableList(columns) { 0.0 } }
         }
 
@@ -39,7 +31,7 @@ class PresetKernelService {
         return MutableList(rows) { MutableList(columns) { value } }
     }
 
-    private fun gaussianKernel(
+    fun gaussianKernel(
         rows: Int,
         columns: Int,
     ): MutableList<MutableList<Double>> {
@@ -66,7 +58,21 @@ class PresetKernelService {
         }
     }
 
-    private fun prewittXKernel(
+    fun identityKernel(
+        rows: Int,
+        columns: Int,
+    ): MutableList<MutableList<Double>> {
+        val pivotRow = rows / 2
+        val pivotCol = columns / 2
+
+        val raw = MutableList(rows) { MutableList(columns) { 0.0 } }
+
+        raw[pivotRow][pivotCol] = 1.0
+
+        return raw
+    }
+
+    fun prewittXKernel(
         rows: Int,
         columns: Int,
     ): MutableList<MutableList<Double>> {
@@ -83,7 +89,7 @@ class PresetKernelService {
         return raw
     }
 
-    private fun prewittYKernel(
+    fun prewittYKernel(
         rows: Int,
         columns: Int,
     ): MutableList<MutableList<Double>> {
@@ -100,7 +106,7 @@ class PresetKernelService {
         return raw
     }
 
-    private fun robertsMainKernel(
+    fun robertsMainKernel(
         rows: Int,
         columns: Int,
     ): MutableList<MutableList<Double>> {
@@ -112,7 +118,7 @@ class PresetKernelService {
         return raw
     }
 
-    private fun robertsInvertedKernel(
+    fun robertsInvertedKernel(
         rows: Int,
         columns: Int,
     ): MutableList<MutableList<Double>> {
@@ -124,7 +130,7 @@ class PresetKernelService {
         return raw
     }
 
-    private fun sobelXKernel(
+    fun sobelXKernel(
         rows: Int,
         columns: Int,
     ): MutableList<MutableList<Double>> {
@@ -150,7 +156,7 @@ class PresetKernelService {
         return raw
     }
 
-    private fun sobelYKernel(
+    fun sobelYKernel(
         rows: Int,
         columns: Int,
     ): MutableList<MutableList<Double>> {

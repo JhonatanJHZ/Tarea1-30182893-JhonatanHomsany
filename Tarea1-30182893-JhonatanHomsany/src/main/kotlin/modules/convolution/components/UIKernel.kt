@@ -41,13 +41,15 @@ class UIKernel : VBox(12.0) {
                 options = KernelPreset.entries,
                 labelProvider = { preset ->
                     when (preset) {
-                        KernelPreset.CUSTOM -> "Personalizado"
                         KernelPreset.AVERAGE -> "Promedio"
+                        KernelPreset.CUSTOM -> "Personalizado"
                         KernelPreset.GAUSSIAN -> "Gaussiano"
+                        KernelPreset.IDENTITY -> "Identidad"
                         KernelPreset.PREWITT_X -> "Prewitt en X"
                         KernelPreset.PREWITT_Y -> "Prewitt en Y"
                         KernelPreset.ROBERTS_MAIN -> "Roberts"
                         KernelPreset.ROBERTS_INVERTED -> "Roberts invertido"
+                        KernelPreset.SHARPEN -> "Perfilado"
                         KernelPreset.SOBEL_X -> "Sobel en X"
                         KernelPreset.SOBEL_Y -> "Sobel en Y"
                     }

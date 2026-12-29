@@ -11,13 +11,16 @@ import javafx.scene.layout.CornerRadii
 import javafx.scene.layout.VBox
 import javafx.scene.paint.Color
 import modules.convolution.components.UIKernel
+import modules.convolution.services.GradientService
 import modules.convolution.services.MedianFilterService
 import shared.utils.IconUtils
 
 class ConvolutionView : VBox(8.0) {
     val kernel = UIKernel()
     private val medianFilterService = MedianFilterService()
+    private val gradientService = GradientService()
     private var isMedianActive = false
+    private var isGradientActive = false
 
     init {
         padding = Insets(8.0)
@@ -58,7 +61,36 @@ class ConvolutionView : VBox(8.0) {
                 }
             }
 
-        children.addAll(quickConvolutionTitle, medianButton, kernel)
+        val gradientButton =
+            Button("Calcular gradiente", IconUtils.loadIcon("gradient.png", size = 18.0)).apply {
+                maxWidth = Double.MAX_VALUE
+                prefHeight = 36.0
+                alignment = Pos.CENTER
+                cursor = Cursor.HAND
+                isFocusTraversable = false
+                style = toggleButtonStyle(active = false, hovered = false)
+
+                setOnAction {
+                    isGradientActive = !isGradientActive
+                    style = toggleButtonStyle(active = isGradientActive, hovered = false)
+
+                    if (isGradientActive) {
+                        gradientService.applyGradient(kernel.rows, kernel.columns)
+                    } else {
+                        gradientService.disableGradient()
+                    }
+                }
+
+                setOnMouseEntered {
+                    style = toggleButtonStyle(active = isGradientActive, hovered = true)
+                }
+
+                setOnMouseExited {
+                    style = toggleButtonStyle(active = isGradientActive, hovered = false)
+                }
+            }
+
+        children.addAll(quickConvolutionTitle, medianButton, gradientButton, kernel)
     }
 
     private fun toggleButtonStyle(

@@ -4,18 +4,23 @@ import core.enums.OperationType
 import core.services.OperationsManager
 import shared.utils.ColorUtils
 import java.awt.image.BufferedImage
+import kotlin.math.abs
 
 class ConvolutionService {
-    fun applyConvolution(kernel: MutableList<MutableList<Double>>) {
+    fun applyConvolution(
+        kernel: MutableList<MutableList<Double>>,
+        useAbsoluteValue: Boolean = false,
+    ) {
         val kernelSnapshot = kernel.map { it.toDoubleArray() }.toTypedArray()
         OperationsManager.setTransformOperation(OperationType.CONVOLUTION) { image ->
-            applyConvolutionModification(image, kernelSnapshot)
+            applyConvolutionModification(image, kernelSnapshot, useAbsoluteValue)
         }
     }
 
     fun applyConvolutionModification(
         image: BufferedImage,
         kernel: Array<DoubleArray>,
+        useAbsoluteValue: Boolean = false,
     ): BufferedImage {
         val kernelRows = kernel.size
         if (kernelRows == 0) return image
@@ -47,14 +52,19 @@ class ConvolutionService {
                     }
                 }
 
+                val finalR = if (useAbsoluteValue) abs(sumR) else sumR
+                val finalG = if (useAbsoluteValue) abs(sumG) else sumG
+                val finalB = if (useAbsoluteValue) abs(sumB) else sumB
+
                 val a = ColorUtils.alpha(image.getRGB(x, y))
-                val newR = sumR.toInt().coerceIn(0, 255)
-                val newG = sumG.toInt().coerceIn(0, 255)
-                val newB = sumB.toInt().coerceIn(0, 255)
+                val newR = finalR.toInt().coerceIn(0, 255)
+                val newG = finalG.toInt().coerceIn(0, 255)
+                val newB = finalB.toInt().coerceIn(0, 255)
 
                 newImage.setRGB(x, y, ColorUtils.packArgb(newR, newG, newB, a))
             }
         }
+
         return newImage
     }
 
