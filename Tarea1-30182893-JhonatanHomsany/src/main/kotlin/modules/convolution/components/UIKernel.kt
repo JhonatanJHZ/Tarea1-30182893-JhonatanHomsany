@@ -23,6 +23,16 @@ class UIKernel : VBox(12.0) {
         MutableList(rows) { MutableList(columns) { 0.0 } }
 
     private var selectedPreset = KernelPreset.CUSTOM
+    private var sharpenFactor = 1.0
+    private val sharpenFactorInput =
+        UIInput(
+            title = "Factor de perfilado (a)",
+            initialValue = "1",
+            allowedPattern = Regex("\\d*(\\.\\d*)?"),
+        ).apply {
+            isVisible = false
+            isManaged = false
+        }
     private val rowsInput = UIInput("Filas", rows.toString(), allowedPattern = Regex("[1-7]?"))
     private val columnsInput = UIInput("Columnas", columns.toString(), allowedPattern = Regex("[1-7]?"))
     private val rowControls = mutableListOf<HBox>()
@@ -56,10 +66,20 @@ class UIKernel : VBox(12.0) {
                 },
                 onSelect = { preset ->
                     selectedPreset = preset
-                    kernelValues = presetKernelService.getKernel(preset, rows, columns)
-                    drawKernel()
+                    val isSharpen = preset == KernelPreset.SHARPEN
+                    sharpenFactorInput.isVisible = isSharpen
+                    sharpenFactorInput.isManaged = isSharpen
+                    refreshKernel()
                 },
             )
+
+        sharpenFactorInput.textField.textProperty().addListener { _, _, newText ->
+            val parsed = newText.toDoubleOrNull() ?: return@addListener
+            sharpenFactor = parsed
+            if (selectedPreset == KernelPreset.SHARPEN) {
+                refreshKernel()
+            }
+        }
 
         val kernelSizeContainer = HBox(8.0)
 
@@ -133,6 +153,7 @@ class UIKernel : VBox(12.0) {
         children.addAll(
             kernelTitle,
             presetSelector,
+            sharpenFactorInput,
             kernelSizeContainer,
             kernelCellsTitle,
             gridpane,
@@ -375,9 +396,12 @@ class UIKernel : VBox(12.0) {
     }
 
     private fun refreshKernel() {
-        if (selectedPreset != KernelPreset.CUSTOM) {
-            kernelValues = presetKernelService.getKernel(selectedPreset, rows, columns)
-        }
+        kernelValues =
+            when (selectedPreset) {
+                KernelPreset.CUSTOM -> kernelValues
+                KernelPreset.SHARPEN -> presetKernelService.sharpenKernel(rows, columns, sharpenFactor)
+                else -> presetKernelService.getKernel(selectedPreset, rows, columns)
+            }
         drawKernel()
     }
 

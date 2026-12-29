@@ -8,6 +8,7 @@ enum class OperationType {
     GRAY_SCALE,
     NEGATIVE,
     ROTATION,
+    SHARPEN,
     THRESHOLD,
     ZOOM,
 }

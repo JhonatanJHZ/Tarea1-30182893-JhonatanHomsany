@@ -14,12 +14,13 @@ class PresetKernelService {
             KernelPreset.AVERAGE -> averageKernel(rows, columns)
             KernelPreset.GAUSSIAN -> gaussianKernel(rows, columns)
             KernelPreset.IDENTITY -> identityKernel(rows, columns)
-            KernelPreset.SOBEL_X -> sobelXKernel(rows, columns)
-            KernelPreset.SOBEL_Y -> sobelYKernel(rows, columns)
             KernelPreset.PREWITT_X -> prewittXKernel(rows, columns)
             KernelPreset.PREWITT_Y -> prewittYKernel(rows, columns)
             KernelPreset.ROBERTS_MAIN -> robertsMainKernel(rows, columns)
             KernelPreset.ROBERTS_INVERTED -> robertsInvertedKernel(rows, columns)
+            KernelPreset.SHARPEN -> sharpenKernel(rows, columns)
+            KernelPreset.SOBEL_X -> sobelXKernel(rows, columns)
+            KernelPreset.SOBEL_Y -> sobelYKernel(rows, columns)
             KernelPreset.CUSTOM -> MutableList(rows) { MutableList(columns) { 0.0 } }
         }
 
@@ -128,6 +129,20 @@ class PresetKernelService {
         raw[0][columns - 1] = -1.0
 
         return raw
+    }
+
+    fun sharpenKernel(
+        rows: Int,
+        columns: Int,
+        factor: Double = 1.0,
+    ): MutableList<MutableList<Double>> {
+        val pivotRow = rows / 2
+        val pivotCol = columns / 2
+        val totalNeighbors = (rows * columns) - 1
+
+        val kernel = MutableList(rows) { MutableList(columns) { -factor } }
+        kernel[pivotRow][pivotCol] = factor * totalNeighbors + 1.0
+        return kernel
     }
 
     fun sobelXKernel(
