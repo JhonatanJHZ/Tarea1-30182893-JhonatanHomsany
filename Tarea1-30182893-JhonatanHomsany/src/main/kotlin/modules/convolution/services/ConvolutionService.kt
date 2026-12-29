@@ -1,7 +1,6 @@
 package modules.convolution.services
 
-import core.enums.OperationType
-import core.services.OperationsManager
+import core.services.ConvolutionManager
 import shared.utils.ColorUtils
 import java.awt.image.BufferedImage
 import kotlin.math.abs
@@ -12,7 +11,7 @@ class ConvolutionService {
         useAbsoluteValue: Boolean = false,
     ) {
         val kernelSnapshot = kernel.map { it.toDoubleArray() }.toTypedArray()
-        OperationsManager.setTransformOperation(OperationType.CONVOLUTION) { image ->
+        ConvolutionManager.addStep { image ->
             applyConvolutionModification(image, kernelSnapshot, useAbsoluteValue)
         }
     }
@@ -69,6 +68,6 @@ class ConvolutionService {
     }
 
     fun disableConvolution() {
-        OperationsManager.removeOperation(OperationType.CONVOLUTION)
+        ConvolutionManager.clear()
     }
 }
