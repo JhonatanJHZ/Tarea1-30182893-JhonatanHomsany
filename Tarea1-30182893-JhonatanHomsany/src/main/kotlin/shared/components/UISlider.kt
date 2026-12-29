@@ -16,7 +16,7 @@ class UISlider(
     title: String,
     private val target: KMutableProperty0<Int>? = null,
     private val min: Int = 0,
-    private val max: Int = 255,
+    private var max: Int = 255,
     initial: Int = target?.get() ?: min,
     private val step: Int = 1,
     private val defaultValue: Int = initial,
@@ -149,6 +149,16 @@ class UISlider(
         if (changed) {
             target?.set(clamped)
             onChange(clamped)
+        }
+    }
+
+    fun setMaxValue(newMax: Int) {
+        max = newMax.coerceAtLeast(min)
+        slider.max = max.toDouble()
+        if (lastValue > max) {
+            setValue(max)
+        } else {
+            updateTrackFill(slider.value)
         }
     }
 
