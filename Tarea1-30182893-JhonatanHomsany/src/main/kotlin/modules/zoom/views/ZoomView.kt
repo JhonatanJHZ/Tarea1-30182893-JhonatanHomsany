@@ -49,6 +49,8 @@ class ZoomView : VBox(8.0) {
                 when (mode) {
                     ZoomMode.NEAREST_NEIGHBOUR -> "Vecino más próximo"
                     ZoomMode.BILINEAR_INTERPOLATION -> "Interpolación bilineal"
+                    ZoomMode.BICUBIC_INTERPOLATION -> "Interpolación bicúbica"
+                    ZoomMode.UNIFORM_SUPERSAMPLING -> "Supermuestreo uniforme en rejilla"
                 }
             },
             onSelect = { mode ->
