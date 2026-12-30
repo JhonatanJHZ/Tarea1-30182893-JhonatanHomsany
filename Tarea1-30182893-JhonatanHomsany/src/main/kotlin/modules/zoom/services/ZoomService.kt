@@ -193,5 +193,37 @@ class ZoomService {
         x: Int,
         y: Int,
         factor: Double,
-    ): Int = 0
+    ): Int {
+        val width = image.width
+        val height = image.height
+
+        val startX = (x / factor).toInt().coerceIn(0, width - 1)
+        val endX = (((x + 1) / factor).toInt()).coerceIn(startX + 1, width)
+        val startY = (y / factor).toInt().coerceIn(0, height - 1)
+        val endY = (((y + 1) / factor).toInt()).coerceIn(startY + 1, height)
+
+        var sumA = 0.0
+        var sumR = 0.0
+        var sumG = 0.0
+        var sumB = 0.0
+        var count = 0
+
+        for (sy in startY until endY) {
+            for (sx in startX until endX) {
+                val pixel = image.getRGB(sx, sy)
+                sumA += ColorUtils.alpha(pixel)
+                sumR += ColorUtils.red(pixel)
+                sumG += ColorUtils.green(pixel)
+                sumB += ColorUtils.blue(pixel)
+                count++
+            }
+        }
+
+        val newA = (sumA / count).toInt().coerceIn(0, 255)
+        val newR = (sumR / count).toInt().coerceIn(0, 255)
+        val newG = (sumG / count).toInt().coerceIn(0, 255)
+        val newB = (sumB / count).toInt().coerceIn(0, 255)
+
+        return ColorUtils.packArgb(newR, newG, newB, newA)
+    }
 }
