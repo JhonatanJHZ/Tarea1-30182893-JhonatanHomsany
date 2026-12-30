@@ -1,6 +1,7 @@
 
 import core.services.ImageDrawer
 import core.services.ImageLoader
+import core.services.ImageSaver
 import javafx.animation.Interpolator
 import javafx.animation.KeyFrame
 import javafx.animation.KeyValue
@@ -109,6 +110,13 @@ class Tarea1 : Application() {
             tooltipText = "Cargar imagen",
         ) {
             ImageLoader.loadImage(window)
+        }
+
+        Menu.addAction(
+            image = IconUtils.loadImage("download-image.png"),
+            tooltipText = "Guardar imagen",
+        ) {
+            ImageSaver.saveImage(window)
         }
 
         Menu.addPanelOption(
